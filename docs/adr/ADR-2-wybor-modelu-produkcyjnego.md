@@ -3,7 +3,7 @@
 - **Status:** przyjęty
 - **Sprint:** S3
 - **Autor:** Jakub Okurowski
-- **Recenzent:** do uzupełnienia przez członka zespołu
+- **Recenzent:** Robert Juchimiuk
 
 ## Kontekst
 
