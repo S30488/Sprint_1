@@ -1,34 +1,56 @@
-# Model Card
-
-> Scaffold for Sprint 3 — do not implement before this sprint.
-> Minimalną Model Card wypełnia zespół w Sprincie 3, a aktualizuje w Sprincie 6.
+# Model Card — AutoGluon Medium
 
 ## Model
 
-- Typ modelu i jego wersja (alias `production` w W&B):
-- Data utworzenia i autor runu:
+- Nazwa: `autogluon_medium`
+- Typ: AutoGluon Tabular, preset `medium_quality`
+- Wersja pakietu: `1.0`
+- W&B Artifact: `autogluon_medium:production`
+- Run W&B: `yf5do0m1`
+- Data utworzenia: 26.11.2026
 
 ## Przeznaczenie
 
-- Problem (binary classification) i klasa pozytywna:
-- Użytkownik systemu i decyzja, którą wspiera model:
-- Zastosowania, do których model nie jest przeznaczony:
+Model przewiduje odejście klienta operatora telekomunikacyjnego.
+
+- Target: `Churn`
+- Klasa pozytywna: `1`
+- Użytkownik: zespół retencji klientów
+- Model nie powinien samodzielnie podejmować decyzji dotyczących klientów.
 
 ## Dane
 
-- Dataset (id z `docs/datasets.md`) i fingerprint danych:
-- Strategia splitu z kontraktu i liczebności zbiorów:
+- Dataset: UCI Iranian Churn
+- Liczba rekordów przed usunięciem duplikatów: 3150
+- Liczba rekordów treningowych: 2280
+- Liczba rekordów testowych: 570
+- Split: stratified random, `test_size=0.2`, `random_state=42`
+- Fingerprint: `90d5fb6bd1630cd4de4b4d28fcf8b4cb92a8f6ab7484605b0799d47386f7dbe1`
 
 ## Metryki
 
-- Metryka główna na zbiorze testowym, w porównaniu z DummyClassifier:
-- Pozostałe metryki i macierz pomyłek:
+- F1: 0.864
+- Recall: 0.854
+- Precision: 0.874
+- Accuracy: 0.958
+- Macierz pomyłek: TN=470, FP=11, FN=13, TP=76
 
-## Ograniczenia i ryzyka
+DummyClassifier osiągnął F1 równe 0.000.
 
-- Ograniczenia danych (z `docs/datasets.md`):
-- Znane błędy i sytuacje, w których model zawodzi:
+## Ograniczenia
+
+- Dane pochodzą od jednego operatora.
+- Dataset jest niewielki, dlatego wyniki mogą mieć dużą wariancję.
+- Model wymaga biblioteki AutoGluon.
+- Błąd FN oznacza pominięcie klienta zagrożonego odejściem.
+- Model powinien wspierać człowieka, a nie zastępować jego decyzję.
 
 ## Wersje
 
-- Wersje bibliotek modelu i git SHA treningu:
+- Python: 3.11.18
+- AutoGluon: 1.6.3
+- scikit-learn: 1.7.2
+- pandas: 2.3.3
+- NumPy: 2.2.6
+- W&B: 0.30.0
+- Git SHA treningu: `d9755c29fdc5e3eccc91d723625bf7ff8af273ec`
