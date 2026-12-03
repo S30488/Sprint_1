@@ -13,9 +13,13 @@ from typing import Any
 import joblib
 import pandas as pd
 
+from asi_project.data import normalize_input
+
+PACKAGE_VERSION = "1.0"
+
 
 def get_git_sha() -> str:
-    """Zwraca skrócony lub pełny SHA bieżącego commita Git."""
+
     try:
         out = subprocess.check_output(
             ["git", "rev-parse", "HEAD"],
@@ -28,7 +32,7 @@ def get_git_sha() -> str:
 
 
 def get_library_versions(packages: list[str] | None = None) -> dict[str, str]:
-    """Zbiera wersje kluczowych bibliotek środowiska."""
+
     target_packages = packages or [
         "scikit-learn",
         "pandas",
@@ -68,7 +72,7 @@ def save_model_package(
     data_fingerprint: str,
     extra_metadata: dict[str, Any] | None = None,
 ) -> Path:
-    """Zapisuje pakiet modelu: plik modelu oraz metadata.json."""
+
     out_dir = Path(package_dir)
     out_dir.mkdir(parents=True, exist_ok=True)
 
@@ -76,6 +80,7 @@ def save_model_package(
     joblib.dump(model, model_path)
 
     metadata: dict[str, Any] = {
+        "package_version": PACKAGE_VERSION,
         "model_name": model_name,
         "model_type": model_type,
         "allowed_features": list(allowed_features),
@@ -99,7 +104,7 @@ def save_model_package(
 
 
 def load_model_package(package_dir: str | Path) -> tuple[Any, dict[str, Any]]:
-    """Wczytuje model oraz metadata.json z katalogu pakietu."""
+
     pkg_dir = Path(package_dir)
     metadata_path = pkg_dir / "metadata.json"
     model_path = pkg_dir / "model.joblib"
@@ -114,12 +119,21 @@ def load_model_package(package_dir: str | Path) -> tuple[Any, dict[str, Any]]:
     return model, metadata
 
 
+def predict_model_package(
+    package_dir: str | Path,
+    records: pd.DataFrame,
+) -> Any:
+    model, metadata = load_model_package(package_dir)
+    records = normalize_input(records)
+    return model.predict(records[metadata["allowed_features"]])
+
+
 def benchmark_model_package(
     package_dir: str | Path,
     X_sample: pd.DataFrame,
     n_repeats: int = 10,
 ) -> dict[str, float]:
-    """Mierzy rozmiar artefaktu, pamięć RAM przy ładowaniu oraz czas predykcji."""
+
     size_bytes = get_dir_size_bytes(package_dir)
 
     tracemalloc.start()
